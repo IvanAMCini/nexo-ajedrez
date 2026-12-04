@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexo Ajedrez</title>
+<meta name="description" content="Aplicacion web progresiva para aprender y practicar ajedrez: partidas contra un rival automatico, lecciones consultadas desde una API propia y funcionamiento sin conexion.">
+<meta name="theme-color" content="#11161d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nexo Ajedrez">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icono-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/icono-180.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- ==================== PANTALLA SPLASH ==================== -->
+<div id="splash" role="status" aria-label="Cargando Nexo Ajedrez">
+  <div class="splash-caja">
+    <div class="splash-logo" aria-hidden="true">&#9816;</div>
+    <h1>Nexo Ajedrez</h1>
+    <p>Aprende y practica ajedrez</p>
+    <div class="barra-carga"><span></span></div>
+  </div>
+</div>
+
+<header class="cabecera">
+  <div class="marca"><span class="ficha" aria-hidden="true">&#9816;</span> Nexo Ajedrez</div>
+  <div class="espacio"></div>
+  <span id="estadoRed" class="estado-red">Comprobando…</span>
+</header>
+
+<main>
+
+  <!-- ==================== HOME ==================== -->
+  <section id="vista-inicio" class="vista activa" aria-labelledby="t-inicio">
+    <div id="avisoInstalar" class="aviso-instalar">
+      <div class="crece">
+        <strong>Instala la aplicacion</strong>
+        <div class="etiqueta">Se abre a pantalla completa y funciona sin conexion</div>
+      </div>
+      <button id="btnInstalar" class="btn primario pequeno">Instalar</button>
+    </div>
+
+    <h1 id="t-inicio">Inicio</h1>
+    <p style="color:var(--texto-2)">Practica contra un rival automatico, consulta las lecciones y guarda tus partidas en el dispositivo.</p>
+
+    <div class="rejilla-2">
+      <button class="btn primario" data-accion="nueva-ia">&#9816; Jugar vs rival</button>
+      <button class="btn" data-accion="nueva-2j">&#128101; Dos jugadores</button>
+      <button class="btn" data-ir="aprender">&#128214; Aprender</button>
+      <button class="btn" data-ir="partidas">&#128190; Mis partidas</button>
+    </div>
+
+    <div class="tarjeta" style="margin-top:1rem">
+      <span class="etiqueta">Resumen guardado en el dispositivo</span>
+      <table class="tabla-sencilla">
+        <tr><th>Partidas guardadas</th><td id="resPartidas">0</td></tr>
+        <tr><th>Partida en curso</th><td id="resCurso">ninguna</td></tr>
+        <tr><th>Lecciones disponibles</th><td id="resLecciones">—</td></tr>
+        <tr><th>Origen del contenido</th><td id="resOrigen">—</td></tr>
+      </table>
+      <div class="fila-botones" style="margin-top:.7rem">
+        <button class="btn pequeno" data-accion="continuar" id="btnContinuar" disabled>Continuar partida</button>
+        <button class="btn pequeno" data-accion="recargar-api">Consultar API</button>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <span class="etiqueta">Elementos del dispositivo</span>
+      <div class="interruptor">
+        <div><strong>Notificaciones</strong><div class="desc">Recordatorio local para volver a practicar</div></div>
+        <button class="btn pequeno" id="btnNotif">Activar</button>
+      </div>
+      <div class="interruptor">
+        <div><strong>Vibracion</strong><div class="desc">Aviso al capturar o dar jaque</div></div>
+        <button class="btn pequeno" id="btnVibrar" aria-pressed="false">Activada</button>
+      </div>
+      <div class="interruptor">
+        <div><strong>Camara</strong><div class="desc">Fotografia un tablero fisico para registrar la partida</div></div>
+        <button class="btn pequeno" id="btnCamara">Abrir</button>
+      </div>
+      <div id="zonaCamara" hidden>
+        <video id="video" playsinline muted></video>
+        <div class="fila-botones" style="margin-top:.5rem">
+          <button class="btn pequeno primario" id="btnDisparar">Capturar</button>
+          <button class="btn pequeno" id="btnCerrarCamara">Cerrar</button>
+        </div>
+      </div>
+      <input type="file" id="archivoFoto" accept="image/*" capture="environment" hidden>
+      <div id="capturas"></div>
+    </div>
+  </section>
+
+  <!-- ==================== JUGAR ==================== -->
+  <section id="vista-jugar" class="vista" aria-labelledby="t-jugar">
+    <h1 id="t-jugar" class="sr">Partida</h1>
+    <div class="zona-juego">
+      <div>
+        <div class="barra-partida">
+          <div class="turno"><span class="bolita" id="bolitaTurno"></span> <span id="textoTurno">Turno de las blancas</span></div>
+          <span class="pildora" id="pildoraModo">Rival automatico</span>
+        </div>
+        <div class="marco-tablero"><div id="tablero" role="grid" aria-label="Tablero de ajedrez"></div></div>
+        <p id="aviso" role="status" aria-live="polite"></p>
+      </div>
+      <div>
+        <div class="fila-botones" style="margin-top:.7rem">
+          <button class="btn pequeno" data-accion="pista">&#128161; Pista</button>
+          <button class="btn pequeno" data-accion="deshacer">&#8630; Deshacer</button>
+          <button class="btn pequeno" data-accion="girar">&#8645; Girar</button>
+          <button class="btn pequeno" data-accion="guardar">&#128190; Guardar</button>
+          <button class="btn pequeno" data-accion="pgn">&#128196; PGN</button>
+          <button class="btn pequeno peligro" data-accion="reiniciar">Reiniciar</button>
+        </div>
+        <div class="tarjeta" style="margin-top:.8rem">
+          <label for="selNivel">Nivel del rival automatico</label>
+          <select id="selNivel">
+            <option value="1">Principiante</option>
+            <option value="2" selected>Intermedio</option>
+            <option value="3">Avanzado</option>
+          </select>
+          <label for="selModo">Modo de juego</label>
+          <select id="selModo">
+            <option value="ia" selected>Contra el rival automatico</option>
+            <option value="2j">Dos jugadores en el dispositivo</option>
+          </select>
+        </div>
+        <span class="etiqueta">Historial de jugadas</span>
+        <div id="historial">Sin jugadas.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== APRENDER ==================== -->
+  <section id="vista-aprender" class="vista" aria-labelledby="t-aprender">
+    <h1 id="t-aprender">Aprender</h1>
+    <p style="color:var(--texto-2)">Contenido consultado desde la API propia de la aplicacion y conservado en el dispositivo para usarse sin conexion.</p>
+    <div class="tarjeta">
+      <span class="etiqueta">Consulta</span>
+      <div id="estadoConsulta">Cargando contenido…</div>
+      <div class="fila-botones" style="margin-top:.6rem">
+        <button class="btn pequeno" data-accion="recargar-api">Volver a consultar</button>
+        <button class="btn pequeno" data-accion="ver-salud">Estado de la API</button>
+      </div>
+    </div>
+
+    <h2>Lecciones</h2>
+    <!-- CONTENIDO-PRERENDERIZADO-INICIO -->
+    <div id="lecciones" data-generado="2026-12-03T22:38:09.034Z">
+      <details class="leccion">
+        <summary>Valor y movimiento de las piezas<span class="pildora">Principiante</span></summary>
+        <div class="cuerpo">
+          <p>Cada pieza se mueve de una forma distinta y vale aproximadamente un numero de peones. Conocer ese valor evita cambios desfavorables.</p>
+          <ul><li>El peon avanza una casilla, dos desde su posicion inicial, y captura en diagonal.</li><li>El caballo salta en forma de L y es la unica pieza que atraviesa otras.</li><li>El alfil recorre diagonales, la torre filas y columnas, y la reina ambas.</li><li>Valores de referencia: peon 1, caballo 3, alfil 3, torre 5, reina 9.</li></ul>
+          <p><strong>Practica:</strong> Coloca una pieza en el centro del tablero y cuenta a cuantas casillas llega. El caballo controla ocho casillas en el centro y solo dos en una esquina.</p>
+        </div>
+      </details>
+      <details class="leccion">
+        <summary>Principios de la apertura<span class="pildora">Principiante</span></summary>
+        <div class="cuerpo">
+          <p>Las primeras jugadas buscan tres objetivos: ocupar el centro, activar las piezas y poner el rey a salvo.</p>
+          <ul><li>Avanza un peon central para abrir paso a los alfiles y la reina.</li><li>Desarrolla caballos y alfiles antes de mover la misma pieza dos veces.</li><li>Enroca pronto para proteger el rey y conectar las torres.</li><li>Evita salidas tempranas de la reina: queda expuesta a ataques con ganancia de tiempo.</li></ul>
+          <p><strong>Practica:</strong> Juega 1.e4 e5 2.Cf3 Cc6 3.Ac4 y observa que las blancas tienen dos piezas activas y pueden enrocar en la siguiente jugada.</p>
+        </div>
+      </details>
+      <details class="leccion">
+        <summary>Jaque, mate y tablas<span class="pildora">Intermedio</span></summary>
+        <div class="cuerpo">
+          <p>El objetivo no es capturar al rey, sino dejarlo en jaque sin escapatoria. Si no hay jugada legal y no hay jaque, la partida termina en tablas.</p>
+          <ul><li>En jaque solo son legales las jugadas que lo eliminan: mover el rey, capturar o interponer.</li><li>El jaque mate es un jaque del que no existe defensa legal.</li><li>El rey ahogado es tablas: no hay jaque pero tampoco jugada legal.</li><li>Tambien son tablas la triple repeticion, la regla de 50 movimientos y el material insuficiente.</li></ul>
+          <p><strong>Practica:</strong> Con rey y torre contra rey solo, empuja al rey rival hacia el borde con la torre y acerca tu rey. El mate llega en el borde del tablero.</p>
+        </div>
+      </details>
+      <details class="leccion">
+        <summary>Tacticas basicas<span class="pildora">Intermedio</span></summary>
+        <div class="cuerpo">
+          <p>La mayoria de las partidas entre principiantes se decide por tacticas de una o dos jugadas. Reconocer los patrones es mas util que memorizar aperturas.</p>
+          <ul><li>Clavada: una pieza no puede moverse porque dejaria expuesto al rey o a una pieza mayor.</li><li>Doble ataque: una pieza amenaza dos objetivos a la vez; el caballo es especialista.</li><li>Enfilada: se ataca una pieza valiosa y, al moverse, se gana la que estaba detras.</li><li>Mate del pasillo: el rey enrocado sin casillas de escape cae ante una torre o reina en la ultima fila.</li></ul>
+          <p><strong>Practica:</strong> Antes de cada jugada revisa tres preguntas: que amenaza el rival, que piezas estan sin defensa y si hay jaques o capturas disponibles.</p>
+        </div>
+      </details>
+    </div>
+    <!-- CONTENIDO-PRERENDERIZADO-FIN -->
+
+    <h2>Retos de mate en una</h2>
+    <div id="retos"></div>
+  </section>
+
+  <!-- ==================== MIS PARTIDAS ==================== -->
+  <section id="vista-partidas" class="vista" aria-labelledby="t-partidas">
+    <h1 id="t-partidas">Mis partidas</h1>
+    <p style="color:var(--texto-2)">Registro local de partidas. Se guarda en el dispositivo y esta disponible sin conexion.</p>
+    <div class="tarjeta">
+      <label for="nombrePartida">Nombre del registro</label>
+      <input type="text" id="nombrePartida" placeholder="Por ejemplo: practica del lunes" maxlength="60">
+      <div class="fila-botones" style="margin-top:.6rem">
+        <button class="btn primario" data-accion="guardar">Guardar partida en curso</button>
+      </div>
+    </div>
+    <div id="listaPartidas"></div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Navegacion principal">
+  <button data-ir="inicio" aria-current="page"><span class="ico" aria-hidden="true">&#127968;</span> Inicio</button>
+  <button data-ir="jugar"><span class="ico" aria-hidden="true">&#9816;</span> Jugar</button>
+  <button data-ir="aprender"><span class="ico" aria-hidden="true">&#128214;</span> Aprender</button>
+  <button data-ir="partidas"><span class="ico" aria-hidden="true">&#128190;</span> Partidas</button>
+</nav>
+
+<dialog id="dlgPromo">
+  <strong>Elige la pieza de promocion</strong>
+  <div class="promos">
+    <button data-promo="Q" aria-label="Reina">&#9813;</button>
+    <button data-promo="R" aria-label="Torre">&#9814;</button>
+    <button data-promo="B" aria-label="Alfil">&#9815;</button>
+    <button data-promo="N" aria-label="Caballo">&#9816;</button>
+  </div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

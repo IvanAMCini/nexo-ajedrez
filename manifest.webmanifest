@@ -1,0 +1,25 @@
+{
+  "name": "Nexo Ajedrez",
+  "short_name": "Nexo Ajedrez",
+  "description": "Aplicacion web progresiva para aprender y practicar ajedrez: partidas contra un rival automatico, lecciones consultadas desde una API propia y funcionamiento sin conexion.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./?origen=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#11161d",
+  "theme_color": "#11161d",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "assets/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icono-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Jugar contra el rival", "url": "./?vista=jugar", "icons": [{ "src": "assets/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Aprender", "url": "./?vista=aprender", "icons": [{ "src": "assets/icono-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "total": 3,
+  "fuente": "Catalogo propio elaborado para la asignatura, con base en las reglas oficiales de la FIDE.",
+  "consultadoEn": "2026-12-03T22:38:09.034Z",
+  "retos": [
+    {
+      "id": "r1",
+      "titulo": "Mate del pasillo",
+      "nivel": "Principiante",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+      "solucion": "e1e8",
+      "solucionSan": "Te8#",
+      "pista": "Los peones del rival le quitan todas las casillas de escape en su propia fila."
+    },
+    {
+      "id": "r2",
+      "titulo": "Mate del pastor",
+      "nivel": "Principiante",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w kq - 4 4",
+      "solucion": "h5f7",
+      "solucionSan": "Dxf7#",
+      "pista": "Una captura en la casilla mas debil del rival, apoyada por el alfil."
+    },
+    {
+      "id": "r3",
+      "titulo": "Mate con dos torres",
+      "nivel": "Intermedio",
+      "fen": "5k2/R7/8/8/8/8/8/1R4K1 w - - 0 1",
+      "solucion": "b1b8",
+      "solucionSan": "Tb8#",
+      "pista": "Una torre ya corta la septima fila; la otra debe dar el jaque en la octava."
+    }
+  ]
+}
